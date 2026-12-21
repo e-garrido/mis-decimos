@@ -6,6 +6,9 @@ import { confirmar } from './modal.js';
 
 const $ = (sel) => document.querySelector(sel);
 
+// Sube con cada despliegue: sirve para saber de un vistazo qué versión corre.
+const VERSION_APP = 5;
+
 let estado = cargar();
 let editando = null;
 let primerPintado = false;
@@ -34,6 +37,13 @@ const FILAS_TABLA = [
   ['pedrea', 'Pedrea'],
   ['reintegro', 'Reintegro'],
 ];
+
+/** Compara dos papeletas por su número, de menor a mayor. */
+const porNumero = (x, y) => {
+  const nx = normalizaNumero(x.numero, estado.tabla.maxNumero) || String(x.numero || '');
+  const ny = normalizaNumero(y.numero, estado.tabla.maxNumero) || String(y.numero || '');
+  return nx.localeCompare(ny, 'es', { numeric: true });
+};
 
 const opcionesBillete = () => ({
   precioDecimo: estado.tabla.precioDecimo,
@@ -88,13 +98,7 @@ function pintarDecimos() {
 
   // De menor a mayor: con veinte papeletas encima de la mesa, buscar un número
   // en orden de llegada es imposible.
-  const ordenadas = [...estado.decimos].sort((x, y) => {
-    const nx = normalizaNumero(x.numero, estado.tabla.maxNumero) || x.numero;
-    const ny = normalizaNumero(y.numero, estado.tabla.maxNumero) || y.numero;
-    return nx.localeCompare(ny, 'es', { numeric: true });
-  });
-
-  for (const d of ordenadas) {
+  for (const d of [...estado.decimos].sort(porNumero)) {
     const editar = el('button', { type: 'button', texto: 'Editar' });
     editar.addEventListener('click', () => empezarEdicion(d.id));
     const borrar = el('button', { type: 'button', texto: 'Borrar', 'data-peligro': '' });
@@ -286,7 +290,11 @@ function pintarResultado() {
   lista.replaceChildren();
   $('#vacio-resultado').hidden = detalle.length > 0;
 
-  for (const d of [...detalle].sort((a, b) => b.ganado - a.ganado)) {
+  // Primero lo más premiado; a igualdad de premio, por número. Sin ese desempate
+  // la lista quedaba en orden de llegada mientras no hubiera nada cantado.
+  const ordenado = [...detalle].sort((x, y) => (y.ganado - x.ganado) || porNumero(x, y));
+
+  for (const d of ordenado) {
     const tira = construirTira(
       { numero: d.numero || '', aportacion: d.aportacion, nota: d.nota },
       { precioDecimo: estado.tabla.precioDecimo, resultado: d },
@@ -357,6 +365,7 @@ function pintarTodo() {
 
 function conectar() {
   $('#subtitulo').textContent = `Sorteo extraordinario del 22 de diciembre de ${estado.tabla.anio}`;
+  $('#version-app').textContent = `Versión ${VERSION_APP}`;
 
   $('#formulario-decimo').addEventListener('submit', (ev) => {
     ev.preventDefault();
@@ -503,6 +512,6 @@ conectar();
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js').catch(() => { /* sin conexión o file:// */ });
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => { /* sin conexión o file:// */ });
   });
 }
