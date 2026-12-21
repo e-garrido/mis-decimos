@@ -1,5 +1,7 @@
 # El Gordo — mis décimos
 
+**→ https://e-garrido.github.io/mis-decimos/**
+
 PWA para llevar la cuenta de los décimos de la Lotería de Navidad, enteros y a
 pachas, y saber el día 22 cuánto toca sin hacer reglas de tres.
 
@@ -35,8 +37,10 @@ arranca como una app y funciona sin cobertura.
 
 ## Publicarla
 
-Son archivos estáticos: vale cualquier hosting. Con GitHub Pages, sube el
-repositorio y activa Pages sobre la rama principal. El service worker necesita
+Ya está publicada en GitHub Pages desde la rama `main`: cada `git push` a `main`
+la actualiza en un par de minutos.
+
+Son archivos estáticos, así que vale cualquier hosting. El service worker necesita
 HTTPS (o `localhost`), así que desde `file://` la app funciona pero no se instala
 ni guarda copia sin conexión.
 
