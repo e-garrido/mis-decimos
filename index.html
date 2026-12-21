@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>El Gordo — mis décimos</title>
+<meta name="description" content="Lleva la cuenta de tus décimos de la Lotería de Navidad, enteros y a pachas, y calcula lo que te toca.">
+<meta name="theme-color" content="#5c1622">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="El Gordo">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icono-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="icons/icono-192.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+
+<header class="cabecera">
+  <h1>Mis décimos</h1>
+  <p id="subtitulo">Lotería de Navidad</p>
+</header>
+
+<main>
+  <!-- ========== Décimos ========== -->
+  <section class="vista" id="vista-decimos" data-activa aria-labelledby="tab-decimos">
+    <div class="cartera">
+      <span class="cifra" id="total-jugado">0 €</span>
+      <span class="glosa" id="glosa-cartera">sin décimos todavía</span>
+    </div>
+
+    <div class="seccion">
+      <details id="caja-formulario" class="caja-anadir" open>
+      <summary id="titulo-formulario">Añadir una papeleta</summary>
+      <p class="ayuda">Un décimo entero sale como el billete de Loterías. Si vas a pachas,
+        sale como la papeleta de participación, con el nombre de quien la reparte.</p>
+      <div id="vista-previa" class="vista-previa"></div>
+      <form id="formulario-decimo" novalidate>
+        <div class="campo">
+          <label for="campo-numero">Número</label>
+          <input class="numero-grande" id="campo-numero" name="numero" type="text"
+                 inputmode="numeric" autocomplete="off" maxlength="5" placeholder="00000"
+                 aria-describedby="aviso-formulario">
+        </div>
+
+        <div class="campo">
+          <label for="campo-aportacion">Lo que has puesto</label>
+          <input id="campo-aportacion" name="aportacion" type="number" inputmode="decimal"
+                 min="0.01" max="20" step="0.01" placeholder="20">
+          <div class="rapidos" id="rapidos-aportacion">
+            <button type="button" data-euros="20">Entero (20 €)</button>
+            <button type="button" data-euros="10">10 €</button>
+            <button type="button" data-euros="5">5 €</button>
+            <button type="button" data-euros="4">4 €</button>
+            <button type="button" data-euros="2">2 €</button>
+          </div>
+        </div>
+
+        <div class="campo">
+          <label for="campo-nota">Con quién va <span style="opacity:.6">(opcional)</span></label>
+          <input id="campo-nota" name="nota" type="text" autocomplete="off"
+                 maxlength="80" placeholder="Peña del bar, cuñado, trabajo…">
+        </div>
+
+        <button class="boton boton-principal" type="submit" id="boton-guardar">Guardar</button>
+        <button class="boton" type="button" id="boton-cancelar" hidden style="width:100%;margin-top:.5rem">Cancelar edición</button>
+        <p class="aviso" id="aviso-formulario" role="status"></p>
+      </form>
+      </details>
+    </div>
+
+    <div class="seccion">
+      <h2>Lo que llevo <span class="contador-barra" id="contador-decimos"></span></h2>
+      <ul class="lista-tiras" id="lista-decimos"></ul>
+      <div class="vacio" id="vacio-decimos">
+        <strong>Todavía no llevas nada</strong>
+        Apunta el número y lo que has puesto. Si vas a pachas, solo tu parte.
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== Sorteo ========== -->
+  <section class="vista" id="vista-sorteo" aria-labelledby="tab-sorteo">
+    <div class="seccion">
+      <h2>Números premiados</h2>
+      <p class="ayuda">Ve apuntándolos según los canten. No hace falta tenerlos todos:
+        el resultado se recalcula con lo que haya.</p>
+      <div class="premios-sorteo" id="premios-sorteo"></div>
+    </div>
+
+    <div class="seccion">
+      <h2>Pedrea</h2>
+      <p class="ayuda">Pega aquí la lista de la pedrea, como sea: separada por comas,
+        espacios o saltos de línea.</p>
+      <textarea id="campo-pedrea" inputmode="numeric"
+                placeholder="06384 10927 44512…"></textarea>
+      <p class="aviso" id="aviso-pedrea" role="status"></p>
+    </div>
+
+    <div class="seccion">
+      <details id="detalles-importes">
+        <summary>Importes de los premios</summary>
+        <p class="ayuda">Por décimo de 20 €, con los valores de 2026. Cámbialos si en tu año
+          son distintos; tu parte se calcula siempre sobre estas cifras.</p>
+        <div class="tabla-importes" id="tabla-importes"></div>
+        <button class="boton" type="button" id="boton-restaurar-tabla"
+                style="margin-top:1rem">Volver a los importes de 2026</button>
+      </details>
+    </div>
+
+    <div class="seccion">
+      <button class="boton" type="button" id="boton-limpiar-sorteo" style="width:100%">
+        Borrar los números del sorteo
+      </button>
+    </div>
+  </section>
+
+  <!-- ========== Resultado ========== -->
+  <section class="vista" id="vista-resultado" aria-labelledby="tab-resultado">
+    <div class="marcador" id="marcador">
+      <span class="rotulo">Has ganado</span>
+      <div class="ganado" id="total-ganado">0 €</div>
+      <p class="balance" id="balance-texto"></p>
+    </div>
+
+    <div class="seccion">
+      <h2 id="titulo-resultado">Una por una</h2>
+      <ul class="lista-tiras" id="lista-resultado"></ul>
+      <div class="vacio" id="vacio-resultado">
+        <strong>Aún no hay nada que comprobar</strong>
+        Apunta tus papeletas y, cuando empiece el sorteo, los números premiados.
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="pie-app">
+  <p>Tus décimos se guardan solo en este dispositivo. Si borras los datos del navegador,
+     se van contigo, así que guarda una copia de vez en cuando.</p>
+  <div class="fila">
+    <button class="boton" type="button" id="boton-exportar">Guardar copia</button>
+    <button class="boton" type="button" id="boton-importar">Restaurar copia</button>
+  </div>
+  <input type="file" id="campo-fichero" accept="application/json,.json" hidden>
+  <p class="aviso" id="aviso-copia" role="status"></p>
+  <p style="margin-top:1.25rem">Cálculo orientativo. El único documento válido para cobrar
+     es la lista oficial de premios de Loterías y Apuestas del Estado.</p>
+</footer>
+
+<dialog id="modal" class="modal" aria-labelledby="modal-titulo">
+  <form method="dialog" class="modal-caja">
+    <h2 id="modal-titulo"></h2>
+    <p id="modal-texto"></p>
+    <div class="modal-botones">
+      <button type="submit" value="no" class="boton" id="modal-cancelar">Cancelar</button>
+      <button type="submit" value="si" class="boton boton-principal" id="modal-aceptar">Aceptar</button>
+    </div>
+  </form>
+</dialog>
+
+<nav class="barra" aria-label="Secciones">
+  <button type="button" id="tab-decimos" data-vista="vista-decimos" aria-current="page">Décimos</button>
+  <button type="button" id="tab-sorteo" data-vista="vista-sorteo">Sorteo</button>
+  <button type="button" id="tab-resultado" data-vista="vista-resultado">Resultado</button>
+</nav>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

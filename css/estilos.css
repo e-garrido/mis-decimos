@@ -1,0 +1,830 @@
+/* El Gordo — terciopelo de teatro, oro y papel de décimo. */
+
+:root {
+  /* Telón del Teatro Real, que es donde se canta. */
+  --telon:       #5c1622;
+  --telon-hondo: #3a0d16;
+  --telon-alto:  #73202e;
+
+  --oro:        #d9b44a;
+  --oro-hondo:  #a8822c;
+  --oro-tenue:  rgba(217, 180, 74, 0.30);
+
+  /* Papel y tintas del décimo. */
+  --papel:        #f7f1e0;
+  --papel-calido: #f8ebd9;
+  --papel-sombra: #e2d8bf;
+  --tinta:        #241b13;
+  --tinta-suave:  #6f604e;
+  --verde:        #1f5244;
+  --granate:      #8e1b23;
+
+  --crema-apagada: rgba(247, 241, 224, 0.68);
+  --crema-tenue:   rgba(247, 241, 224, 0.22);
+
+  --radio: 3px;
+  --familia: Archivo, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  color: var(--papel);
+  font-family: var(--familia);
+  font-size: 1rem;
+  line-height: 1.5;
+  padding-bottom: 6.5rem;
+  overscroll-behavior-y: contain;
+  background:
+    radial-gradient(ellipse 130% 70% at 50% -5%, var(--telon-alto) 0%, transparent 62%),
+    var(--telon);
+  background-attachment: fixed;
+}
+
+h1, h2, h3 { margin: 0; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+button, input, textarea, select { font: inherit; color: inherit; }
+
+/* ---------- Cabecera ---------- */
+
+.cabecera {
+  padding: 1.5rem 1.25rem 1.1rem;
+  text-align: center;
+  border-bottom: 1px solid var(--oro-tenue);
+  background: linear-gradient(180deg, rgba(0,0,0,.18), transparent);
+}
+
+.cabecera h1 { font-size: 1.55rem; }
+.cabecera h1 b { color: var(--oro); font-weight: 800; }
+
+.cabecera p {
+  margin: 0.3rem 0 0;
+  color: var(--crema-apagada);
+  font-size: 0.85rem;
+}
+
+/* ---------- Vistas ---------- */
+
+.vista { display: none; padding: 1.25rem; max-width: 46rem; margin: 0 auto; }
+.vista[data-activa] { display: block; }
+.seccion + .seccion { margin-top: 2.25rem; }
+
+.seccion > h2 { font-size: 1.05rem; margin-bottom: 0.75rem; }
+
+.ayuda {
+  color: var(--crema-apagada);
+  font-size: 0.85rem;
+  margin: 0.25rem 0 0.9rem;
+  max-width: 34rem;
+}
+
+/* ---------- Resumen de cartera ---------- */
+
+.cartera {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--oro-tenue);
+  margin-bottom: 1.5rem;
+}
+
+.cartera .cifra {
+  font-size: 2.1rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  color: var(--oro);
+}
+
+.cartera .glosa { color: var(--crema-apagada); font-size: 0.9rem; }
+
+/* ====================================================================
+   EL BILLETE: décimo y participación
+   ==================================================================== */
+
+.lista-billetes { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.15rem; }
+
+.billete {
+  position: relative;
+  background: var(--papel);
+  color: var(--tinta);
+  border-radius: var(--radio);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.38), 0 1px 0 rgba(255,255,255,.5) inset;
+  isolation: isolate;
+}
+
+/* Guilloché: dos tramas radiales desfasadas hacen el moiré del grabado. */
+.billete::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    repeating-radial-gradient(circle at 10% 50%, transparent 0 4px, rgba(31, 82, 68, 0.085) 4px 5px),
+    repeating-radial-gradient(circle at 90% 50%, transparent 0 4px, rgba(31, 82, 68, 0.065) 4px 5px);
+}
+
+/* Orla dorada doble. */
+.billete::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px solid var(--oro-hondo);
+  box-shadow:
+    inset 0 0 0 1px rgba(247, 241, 224, 0.9),
+    inset 0 0 0 3px rgba(168, 130, 44, 0.33);
+  border-radius: 1px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.billete > * { position: relative; z-index: 1; }
+
+/* --- Cabecera impresa --- */
+
+.billete-cabecera { padding: 1rem 1.3rem 0; text-align: center; }
+
+.billete-sello {
+  font-size: 0.68rem;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  font-weight: 800;
+  color: var(--verde);
+}
+
+.billete-sorteo {
+  font-size: 0.68rem;
+  color: var(--tinta-suave);
+  margin-top: 0.15rem;
+}
+
+.regla-oro {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.5rem 1.3rem 0;
+  color: var(--oro-hondo);
+}
+
+.regla-oro::before, .regla-oro::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--oro-hondo) 35%, var(--oro-hondo) 65%, transparent);
+}
+
+.regla-oro span { font-size: 0.6rem; letter-spacing: 0.3em; }
+
+/* --- El número, que es lo que importa --- */
+
+.billete-numero {
+  font-size: clamp(2.3rem, 13vw, 3.4rem);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.13em;
+  text-align: center;
+  line-height: 1;
+  padding: 0.65rem 0.6rem 0.7rem;
+  text-indent: 0.13em;
+  color: var(--tinta);
+}
+
+.billete-numero[data-vacio] { color: var(--papel-sombra); }
+
+/* Las cifras que aún no has tecleado, a la espera. */
+.billete-numero .pendiente { color: var(--papel-sombra); }
+
+/* --- Cajetines impresos --- */
+
+.billete-cajetines {
+  display: flex;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0 1.3rem 1.05rem;
+  flex-wrap: wrap;
+}
+
+.cajetin {
+  border: 1px solid var(--oro-hondo);
+  border-radius: 1px;
+  padding: 0.28rem 0.7rem 0.35rem;
+  text-align: center;
+  min-width: 6rem;
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.cajetin .rotulo {
+  display: block;
+  font-size: 0.58rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--tinta-suave);
+  line-height: 1.4;
+}
+
+.cajetin .valor {
+  display: block;
+  font-weight: 800;
+  font-size: 1.05rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.cajetin[data-destacado] { border-color: var(--granate); }
+.cajetin[data-destacado] .valor { color: var(--granate); }
+
+/* --- Talón: la parte de la app, separada por el troquel --- */
+
+.billete-talon {
+  position: relative;
+  margin: 0 5px 5px;
+  padding: 0.75rem 1.05rem 0.85rem;
+  border-top: 1px dashed var(--papel-sombra);
+  z-index: 3;
+}
+
+.talon-linea {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.9rem;
+  color: var(--tinta-suave);
+  font-size: 0.85rem;
+}
+
+.talon-linea .nota { overflow-wrap: anywhere; }
+
+.acciones { display: flex; gap: 0.4rem; margin-top: 0.6rem; }
+
+.boton-fino {
+  border: 1px solid var(--papel-sombra);
+  color: var(--tinta-suave);
+  background: rgba(255, 255, 255, 0.4);
+  border-radius: 2px;
+  padding: 0.32rem 0.7rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.boton-fino:hover { color: var(--tinta); border-color: var(--tinta-suave); }
+.boton-fino[data-peligro]:hover { color: var(--granate); border-color: var(--granate); }
+
+/* ====================================================================
+   La participación: otra papeleta, la del bar
+   ==================================================================== */
+
+.billete[data-tipo="participacion"] { background: var(--papel-calido); }
+
+.billete[data-tipo="participacion"]::before {
+  background-image:
+    repeating-radial-gradient(circle at 50% 0%, transparent 0 5px, rgba(142, 27, 35, 0.07) 5px 6px);
+}
+
+.billete[data-tipo="participacion"]::after {
+  border-color: var(--granate);
+  box-shadow:
+    inset 0 0 0 1px rgba(247, 241, 224, 0.9),
+    inset 0 0 0 3px rgba(142, 27, 35, 0.25);
+}
+
+.banda-participacion {
+  margin: 5px 5px 0;
+  padding: 0.4rem 1.1rem 0.45rem;
+  background: var(--granate);
+  color: var(--papel-calido);
+  text-align: center;
+  font-size: 0.64rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  font-weight: 800;
+}
+
+.quien {
+  text-align: center;
+  padding: 0.75rem 1.3rem 0;
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--granate);
+  line-height: 1.2;
+}
+
+.juega {
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--tinta-suave);
+  padding-top: 0.15rem;
+}
+
+.billete[data-tipo="participacion"] .regla-oro { color: var(--granate); }
+.billete[data-tipo="participacion"] .regla-oro::before,
+.billete[data-tipo="participacion"] .regla-oro::after {
+  background: linear-gradient(90deg, transparent, var(--granate) 35%, var(--granate) 65%, transparent);
+}
+.billete[data-tipo="participacion"] .cajetin { border-color: var(--granate); }
+
+/* ---------- Estados de resultado ---------- */
+
+.billete[data-estado="premiado"] {
+  box-shadow: 0 0 0 2px var(--oro), 0 0 26px rgba(217, 180, 74, 0.35), 0 4px 16px rgba(0,0,0,.38);
+}
+
+.billete[data-estado="sin-premio"] { opacity: 0.5; filter: saturate(0.55); }
+
+.premio-cantado {
+  text-align: center;
+  padding: 0.2rem 1.3rem 0.9rem;
+}
+
+.premio-cantado .importe {
+  font-size: clamp(1.6rem, 9vw, 2.2rem);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--granate);
+  line-height: 1.1;
+}
+
+.premio-cantado .rotulo {
+  display: block;
+  font-size: 0.62rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--tinta-suave);
+}
+
+.billete[data-estado="sin-premio"] .premio-cantado .importe { color: var(--tinta-suave); }
+
+.desglose {
+  list-style: none;
+  margin: 0.6rem 0 0;
+  padding: 0.6rem 0 0;
+  border-top: 1px dashed var(--papel-sombra);
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+}
+
+.desglose li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: baseline;
+}
+
+.desglose .importe { font-variant-numeric: tabular-nums; font-weight: 700; white-space: nowrap; }
+
+.desglose .total {
+  border-top: 1px solid var(--tinta);
+  margin-top: 0.25rem;
+  padding-top: 0.45rem;
+  font-weight: 800;
+  font-size: 1rem;
+}
+
+/* ---------- Formularios ---------- */
+
+.campo { display: grid; gap: 0.35rem; margin-bottom: 0.95rem; }
+.campo > label { font-size: 0.85rem; color: var(--crema-apagada); }
+
+input[type="text"], input[type="number"], textarea {
+  width: 100%;
+  background: rgba(0, 0, 0, 0.22);
+  border: 1px solid var(--crema-tenue);
+  border-radius: var(--radio);
+  padding: 0.65rem 0.7rem;
+  color: var(--papel);
+}
+
+input:hover, textarea:hover { border-color: var(--oro-tenue); }
+input::placeholder, textarea::placeholder { color: rgba(247, 241, 224, 0.33); }
+
+input.numero-grande {
+  font-size: 1.7rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.18em;
+  text-align: center;
+  text-indent: 0.18em;
+  padding: 0.5rem;
+  color: var(--oro);
+}
+
+input:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--oro);
+  outline-offset: 2px;
+}
+
+textarea { min-height: 6rem; resize: vertical; line-height: 1.6; }
+
+.fila { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.fila > * { flex: 1 1 auto; }
+
+/* ---------- Botones ---------- */
+
+.boton {
+  background: rgba(0, 0, 0, 0.18);
+  border: 1px solid var(--crema-apagada);
+  color: var(--papel);
+  border-radius: var(--radio);
+  padding: 0.62rem 0.9rem;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.boton:hover { border-color: var(--oro); color: var(--oro); }
+
+.boton-principal {
+  background: linear-gradient(180deg, var(--oro), var(--oro-hondo));
+  color: #3a2c08;
+  border-color: var(--oro);
+  font-weight: 800;
+  width: 100%;
+  padding: 0.85rem;
+  letter-spacing: 0.01em;
+}
+
+.boton-principal:hover { color: #3a2c08; filter: brightness(1.07); border-color: var(--oro); }
+
+.rapidos { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+
+.rapidos button {
+  background: rgba(0, 0, 0, 0.18);
+  border: 1px solid var(--crema-tenue);
+  color: var(--crema-apagada);
+  border-radius: 999px;
+  padding: 0.3rem 0.8rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+
+.rapidos button:hover { border-color: var(--oro); color: var(--oro); }
+
+.rapidos button[aria-pressed="true"] {
+  border-color: var(--oro);
+  color: #3a2c08;
+  background: var(--oro);
+  font-weight: 700;
+}
+
+/* ---------- Premios del sorteo ---------- */
+
+.premios-sorteo { display: grid; gap: 0.8rem; }
+
+.premio-fila {
+  display: grid;
+  gap: 0.3rem;
+  padding-bottom: 0.8rem;
+  border-bottom: 1px solid var(--crema-tenue);
+}
+
+.premio-fila:last-child { border-bottom: 0; }
+.premio-fila > label { font-size: 0.85rem; color: var(--crema-apagada); }
+
+.premio-fila[data-gordo] > label { color: var(--oro); font-weight: 700; }
+.premio-fila[data-gordo] input { border-color: var(--oro-tenue); }
+
+.premio-fila .dotacion {
+  color: var(--crema-apagada);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.varios { display: grid; gap: 0.45rem; }
+
+details {
+  border: 1px solid var(--crema-tenue);
+  border-radius: var(--radio);
+  padding: 0.75rem 0.9rem;
+}
+
+details[open] { padding-bottom: 1rem; }
+summary { cursor: pointer; font-weight: 600; }
+
+.tabla-importes { display: grid; gap: 0.5rem; margin-top: 0.9rem; }
+
+.tabla-importes div {
+  display: grid;
+  grid-template-columns: 1fr 7.5rem;
+  gap: 0.75rem;
+  align-items: center;
+  font-size: 0.9rem;
+}
+
+.tabla-importes input { text-align: right; font-variant-numeric: tabular-nums; padding: 0.4rem 0.5rem; }
+
+/* ---------- Marcador del resultado ---------- */
+
+.marcador {
+  margin-bottom: 1.75rem;
+  text-align: center;
+  padding: 1.25rem 1rem 1.4rem;
+  border: 1px solid var(--oro-tenue);
+  border-radius: var(--radio);
+  background: linear-gradient(180deg, rgba(0,0,0,.2), transparent);
+}
+
+.marcador .rotulo {
+  font-size: 0.68rem;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--crema-apagada);
+}
+
+.marcador .ganado {
+  font-size: clamp(2.8rem, 16vw, 4.6rem);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  margin: 0.35rem 0 0.6rem;
+}
+
+.marcador[data-hay-premio] .ganado {
+  color: var(--oro);
+  text-shadow: 0 0 36px rgba(217, 180, 74, 0.45);
+}
+
+.marcador .balance { color: var(--crema-apagada); font-size: 0.92rem; font-variant-numeric: tabular-nums; margin: 0; }
+.marcador .balance b { color: var(--papel); font-weight: 700; }
+
+/* ---------- Vacíos y avisos ---------- */
+
+.vacio {
+  border: 1px dashed var(--oro-tenue);
+  border-radius: var(--radio);
+  padding: 1.6rem 1.25rem;
+  color: var(--crema-apagada);
+  text-align: center;
+}
+
+.vacio strong { display: block; color: var(--oro); font-size: 1.05rem; margin-bottom: 0.4rem; }
+
+.aviso { margin-top: 0.75rem; color: var(--oro); font-size: 0.85rem; min-height: 1.2em; }
+.aviso[data-error] { color: #ffb3ab; }
+
+/* ---------- Navegación inferior ---------- */
+
+.barra {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: var(--telon-hondo);
+  border-top: 1px solid var(--oro-tenue);
+  padding-bottom: env(safe-area-inset-bottom);
+  z-index: 10;
+}
+
+.barra button {
+  background: none;
+  border: 0;
+  border-top: 3px solid transparent;
+  color: var(--crema-apagada);
+  padding: 0.85rem 0.25rem 0.9rem;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.barra button[aria-current="page"] { color: var(--oro); border-top-color: var(--oro); }
+
+.contador-barra {
+  display: inline-block;
+  margin-left: 0.3rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+  opacity: 0.7;
+}
+
+/* ---------- Pie ---------- */
+
+.pie-app {
+  max-width: 46rem;
+  margin: 2.5rem auto 0;
+  padding: 1.25rem;
+  border-top: 1px solid var(--oro-tenue);
+  color: var(--crema-apagada);
+  font-size: 0.82rem;
+}
+
+.pie-app p { margin: 0 0 0.75rem; }
+
+@media (min-width: 34rem) {
+  .premio-fila { grid-template-columns: 11rem 1fr; align-items: center; }
+  .premio-fila > label { grid-row: 1; }
+  .premio-fila .dotacion { grid-column: 2; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* ---------- Vista previa del formulario ---------- */
+
+.vista-previa { margin-bottom: 1.25rem; }
+.vista-previa .billete { box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3); }
+
+/* ====================================================================
+   Tiras: la lista cuando llevas veinte papeletas
+   ==================================================================== */
+
+.lista-tiras { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+
+.tira {
+  position: relative;
+  background: var(--papel);
+  color: var(--tinta);
+  border-radius: 2px;
+  padding: 0.45rem 0.7rem 0.5rem 1.15rem;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  column-gap: 0.7rem;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.32);
+  overflow: hidden;
+}
+
+/* Lomo: verde si es décimo, granate si es participación. */
+.tira::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 5px;
+  background: var(--verde);
+  z-index: 1;
+}
+
+.tira[data-tipo="participacion"]::before { background: var(--granate); }
+
+/* Un recuerdo del guilloché, muy tenue. */
+.tira::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    repeating-radial-gradient(circle at -5% 50%, transparent 0 5px, rgba(31, 82, 68, 0.055) 5px 6px);
+}
+
+.tira > * { position: relative; z-index: 2; }
+.tira-quien { min-width: 0; }
+
+.tira-numero {
+  font-size: 1.42rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+}
+
+.tira-importe, .tira-premio {
+  font-size: 1.05rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-align: right;
+}
+
+.tira[data-tipo="participacion"] .tira-importe { color: var(--granate); }
+
+.tira-premio { color: var(--granate); }
+
+.tira-quien, .tira-detalle {
+  font-size: 0.76rem;
+  color: var(--tinta-suave);
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tira-detalle { text-align: right; justify-self: end; flex-shrink: 0; }
+
+.tira-acciones { display: flex; gap: 0.3rem; justify-content: flex-end; }
+
+.tira-acciones button {
+  border: 0;
+  background: none;
+  color: var(--tinta-suave);
+  font-size: 0.76rem;
+  padding: 0.3rem 0.4rem;
+  margin: -0.2rem 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.tira-acciones button:hover { color: var(--tinta); }
+.tira-acciones button[data-peligro]:hover { color: var(--granate); }
+
+/* Estados de resultado en la tira. */
+.tira[data-estado="premiado"] { box-shadow: 0 0 0 2px var(--oro), 0 1px 6px rgba(0,0,0,.35); }
+.tira[data-estado="sin-premio"] { opacity: 0.45; filter: saturate(0.5); }
+.tira[data-estado="sin-premio"] .tira-premio { color: var(--tinta-suave); }
+
+/* Desglose plegable, para no repetir la chapa en veinte filas. */
+.caja-tira > summary { display: block; list-style: none; cursor: pointer; }
+.caja-tira > summary::-webkit-details-marker { display: none; }
+.caja-tira[open] .tira { border-radius: 2px 2px 0 0; }
+
+.tira-ampliada {
+  background: var(--papel);
+  color: var(--tinta);
+  border-radius: 0 0 2px 2px;
+  margin-top: -1px;
+  padding: 0.1rem 0.85rem 0.75rem;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+}
+
+.tira-ampliada .desglose { border-top: 1px dashed var(--papel-sombra); }
+
+
+/* ---------- Añadir papeleta, plegable ---------- */
+
+.caja-anadir { border: 0; padding: 0; }
+
+.caja-anadir > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  border: 1px solid var(--oro-tenue);
+  border-radius: var(--radio);
+  background: rgba(0, 0, 0, 0.18);
+  padding: 0.75rem 0.95rem;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--oro);
+}
+
+.caja-anadir > summary::-webkit-details-marker { display: none; }
+
+.caja-anadir > summary::after {
+  content: "+";
+  font-size: 1.3rem;
+  line-height: 1;
+  font-weight: 400;
+}
+
+.caja-anadir[open] > summary { margin-bottom: 1rem; }
+.caja-anadir[open] > summary::after { content: "\2013"; }
+.caja-anadir > summary:hover { border-color: var(--oro); }
+
+
+/* ---------- Diálogos ---------- */
+
+.modal {
+  border: 1px solid var(--oro-tenue);
+  border-radius: var(--radio);
+  padding: 0;
+  max-width: min(26rem, calc(100vw - 2rem));
+  width: 100%;
+  color: var(--papel);
+  background: linear-gradient(180deg, var(--telon-alto), var(--telon));
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+}
+
+.modal::backdrop {
+  background: rgba(27, 6, 11, 0.72);
+  backdrop-filter: blur(3px);
+}
+
+.modal-caja { padding: 1.35rem 1.35rem 1.15rem; margin: 0; }
+
+.modal h2 { font-size: 1.15rem; color: var(--oro); }
+.modal[data-peligro] h2 { color: var(--papel); }
+
+.modal p {
+  margin: 0.55rem 0 0;
+  color: var(--crema-apagada);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.modal p[hidden] { display: none; }
+
+.modal-botones {
+  display: flex;
+  gap: 0.55rem;
+  margin-top: 1.35rem;
+}
+
+.modal-botones .boton { flex: 1 1 0; width: auto; padding: 0.7rem 0.9rem; }
+.modal-botones .boton[hidden] { display: none; }
+
+.modal[data-peligro] .boton-principal {
+  background: var(--granate);
+  border-color: var(--granate);
+  color: var(--papel);
+}
+
+.modal[data-peligro] .boton-principal:hover { filter: brightness(1.12); color: var(--papel); }

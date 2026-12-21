@@ -1,0 +1,19 @@
+{
+  "name": "El Gordo — mis décimos",
+  "short_name": "El Gordo",
+  "description": "Lleva la cuenta de tus décimos de la Lotería de Navidad, enteros y a pachas, y calcula lo que te toca.",
+  "lang": "es-ES",
+  "dir": "ltr",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#10322a",
+  "theme_color": "#10322a",
+  "categories": ["utilities", "finance"],
+  "icons": [
+    { "src": "icons/icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icono-mascara-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
