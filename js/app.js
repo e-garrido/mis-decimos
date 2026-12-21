@@ -86,7 +86,15 @@ function pintarDecimos() {
   if (!primerPintado && estado.decimos.length) $('#caja-formulario').open = false;
   primerPintado = true;
 
-  for (const d of estado.decimos) {
+  // De menor a mayor: con veinte papeletas encima de la mesa, buscar un número
+  // en orden de llegada es imposible.
+  const ordenadas = [...estado.decimos].sort((x, y) => {
+    const nx = normalizaNumero(x.numero, estado.tabla.maxNumero) || x.numero;
+    const ny = normalizaNumero(y.numero, estado.tabla.maxNumero) || y.numero;
+    return nx.localeCompare(ny, 'es', { numeric: true });
+  });
+
+  for (const d of ordenadas) {
     const editar = el('button', { type: 'button', texto: 'Editar' });
     editar.addEventListener('click', () => empezarEdicion(d.id));
     const borrar = el('button', { type: 'button', texto: 'Borrar', 'data-peligro': '' });

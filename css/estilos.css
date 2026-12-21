@@ -36,7 +36,7 @@ body {
   font-family: var(--familia);
   font-size: 1rem;
   line-height: 1.5;
-  padding-bottom: 6.5rem;
+  padding-bottom: calc(5rem + env(safe-area-inset-bottom));
   overscroll-behavior-y: contain;
   background:
     radial-gradient(ellipse 130% 70% at 50% -5%, var(--telon-alto) 0%, transparent 62%),
@@ -50,7 +50,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
 /* ---------- Cabecera ---------- */
 
 .cabecera {
-  padding: 1.5rem 1.25rem 1.1rem;
+  padding: calc(1.35rem + env(safe-area-inset-top)) 1.25rem 1.1rem;
   text-align: center;
   border-bottom: 1px solid var(--oro-tenue);
   background: linear-gradient(180deg, rgba(0,0,0,.18), transparent);
@@ -587,10 +587,10 @@ summary { cursor: pointer; font-weight: 600; }
   border: 0;
   border-top: 3px solid transparent;
   color: var(--crema-apagada);
-  padding: 0.85rem 0.25rem 0.9rem;
+  padding: 0.6rem 0.25rem 0.5rem;
   cursor: pointer;
   font-weight: 600;
-  font-size: 0.9rem;
+  font-size: 0.86rem;
 }
 
 .barra button[aria-current="page"] { color: var(--oro); border-top-color: var(--oro); }

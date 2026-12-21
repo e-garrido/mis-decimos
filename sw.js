@@ -1,6 +1,6 @@
 // Service worker: la app tiene que abrir el 22 por la mañana aunque no haya cobertura.
 
-const VERSION = 'gordo-v3';
+const VERSION = 'gordo-v4';
 const PROPIOS = `${VERSION}-propios`;
 const EXTERNOS = `${VERSION}-externos`;
 
