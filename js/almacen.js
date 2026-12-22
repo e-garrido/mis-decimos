@@ -8,6 +8,7 @@ const estadoInicial = () => ({
   decimos: [],
   sorteo: sorteoVacio(),
   tabla: { ...TABLA_2026 },
+  selloCompartida: '',
 });
 
 function leerBruto() {
@@ -52,6 +53,8 @@ export function sanear(datos) {
     const valor = Number(t[clave]);
     if (Number.isFinite(valor) && valor >= 0) base.tabla[clave] = valor;
   }
+  base.selloCompartida = typeof datos.selloCompartida === 'string' ? datos.selloCompartida : '';
+
   // Estos dos no son dotaciones y no deben quedar a cero nunca.
   if (!base.tabla.precioDecimo) base.tabla.precioDecimo = TABLA_2026.precioDecimo;
   if (!base.tabla.maxNumero) base.tabla.maxNumero = TABLA_2026.maxNumero;

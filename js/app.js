@@ -7,7 +7,7 @@ import { confirmar } from './modal.js';
 const $ = (sel) => document.querySelector(sel);
 
 // Sube con cada despliegue: sirve para saber de un vistazo qué versión corre.
-const VERSION_APP = 7;
+const VERSION_APP = 8;
 
 // Lista compartida: quien entre sin papeletas propias se encuentra las de casa
 // ya cargadas, sin tener que importar nada.
@@ -64,16 +64,21 @@ async function traerListaCompartida() {
     decimos: Array.isArray(crudo) ? crudo : crudo.decimos,
     sorteo: crudo.sorteo,
   });
-  return { decimos: limpio.decimos, sorteo: limpio.sorteo };
+  return { decimos: limpio.decimos, sorteo: limpio.sorteo, sello: String(crudo.actualizado || '') };
 }
 
 /**
- * Al entrar, se completa lo que falte sin pisar nada:
- * las papeletas solo si no hay ninguna, y los números del sorteo solo si
- * no se ha apuntado todavía ninguno. Así el 22 por la mañana los resultados
- * aparecen solos en el móvil de cualquiera que abra el enlace.
+ * Sincroniza con la lista compartida en cada arranque.
+ *
+ * Se guía por la marca de tiempo del archivo: mientras no cambie no se toca
+ * nada, y en cuanto cambia se traen los números del sorteo. Antes solo se
+ * cargaba cuando el sorteo local estaba vacío, y eso dejaba anclado al que ya
+ * tuviera una versión antigua: el 22 por la tarde los resultados cambian
+ * varias veces y nadie los recibía.
+ *
+ * Las papeletas no se pisan nunca: solo se traen si no hay ninguna.
  */
-async function cargarListaCompartidaSiVacia() {
+async function sincronizarListaCompartida() {
   let compartida;
   try {
     compartida = await traerListaCompartida();
@@ -81,22 +86,28 @@ async function cargarListaCompartidaSiVacia() {
     return; // sin lista o sin conexión: se apunta a mano
   }
 
+  const nuevaVersion = compartida.sello && compartida.sello !== estado.selloCompartida;
   const avisos = [];
+
   if (!estado.decimos.length && compartida.decimos.length) {
     estado.decimos = compartida.decimos;
     avisos.push(`${compartida.decimos.length} papeletas`);
   }
-  if (!hayAlgunPremioCantado() && algunPremioEn(compartida.sorteo)) {
+  if (algunPremioEn(compartida.sorteo)
+      && (nuevaVersion || !hayAlgunPremioCantado())) {
     estado.sorteo = compartida.sorteo;
-    avisos.push('los números del sorteo');
+    const n = estado.sorteo.pedrea.length;
+    avisos.push(n ? `los resultados del sorteo, con ${n} números de pedrea` : 'los resultados del sorteo');
   }
-  if (!avisos.length) return;
+
+  estado.selloCompartida = compartida.sello;
+  if (!avisos.length) { persistir(); return; }
 
   persistir();
   pintarSorteo();
   pintarPedrea();
   pintarTodo();
-  mensaje('aviso-copia', `Cargado de la lista compartida: ${avisos.join(' y ')}.`);
+  mensaje('aviso-copia', `Actualizado desde la lista compartida: ${avisos.join(' y ')}.`);
 }
 
 async function recargarListaCompartida() {
@@ -123,6 +134,7 @@ async function recargarListaCompartida() {
   }
   if (compartida.decimos.length) estado.decimos = compartida.decimos;
   if (algunPremioEn(compartida.sorteo)) estado.sorteo = compartida.sorteo;
+  estado.selloCompartida = compartida.sello;
   persistir();
   pintarSorteo();
   pintarPedrea();
@@ -593,7 +605,7 @@ pintarTablaImportes();
 pintarPedrea();
 pintarTodo();
 conectar();
-cargarListaCompartidaSiVacia();
+sincronizarListaCompartida();
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
