@@ -7,7 +7,11 @@ import { confirmar } from './modal.js';
 const $ = (sel) => document.querySelector(sel);
 
 // Sube con cada despliegue: sirve para saber de un vistazo qué versión corre.
-const VERSION_APP = 5;
+const VERSION_APP = 6;
+
+// Lista compartida: quien entre sin papeletas propias se encuentra las de casa
+// ya cargadas, sin tener que importar nada.
+const LISTA_COMPARTIDA = 'decimos-iniciales.json';
 
 let estado = cargar();
 let editando = null;
@@ -49,6 +53,52 @@ const opcionesBillete = () => ({
   precioDecimo: estado.tabla.precioDecimo,
   anio: estado.tabla.anio,
 });
+
+/* ---------- Lista compartida ---------- */
+
+async function traerListaCompartida() {
+  const res = await fetch(`${LISTA_COMPARTIDA}?t=${Date.now()}`, { cache: 'no-store' });
+  if (!res.ok) throw new Error('no disponible');
+  const crudo = await res.json();
+  const lista = sanear({ decimos: Array.isArray(crudo) ? crudo : crudo.decimos }).decimos;
+  if (!lista.length) throw new Error('lista vacía');
+  return lista;
+}
+
+/** Al entrar sin nada, se cargan solas. No se pisa lo que alguien ya tenga. */
+async function cargarListaCompartidaSiVacia() {
+  if (estado.decimos.length) return;
+  try {
+    estado.decimos = await traerListaCompartida();
+    persistir();
+    pintarTodo();
+    mensaje('aviso-copia', `Cargadas ${estado.decimos.length} papeletas compartidas.`);
+  } catch { /* sin lista o sin conexión: se queda vacía y se apuntan a mano */ }
+}
+
+async function recargarListaCompartida() {
+  let lista;
+  try {
+    lista = await traerListaCompartida();
+  } catch {
+    mensaje('aviso-copia', 'No se ha podido traer la lista compartida.', true);
+    return;
+  }
+  if (estado.decimos.length) {
+    const vale = await confirmar({
+      titulo: '¿Traer la lista compartida?',
+      texto: `Trae ${lista.length} papeletas y sustituirá las ${estado.decimos.length} que tienes ahora. `
+        + 'Los números del sorteo no se tocan.',
+      aceptar: 'Traerla',
+      peligro: true,
+    });
+    if (!vale) return;
+  }
+  estado.decimos = lista;
+  persistir();
+  pintarTodo();
+  mensaje('aviso-copia', `Cargadas ${lista.length} papeletas compartidas.`);
+}
 
 /* ---------- Guardado ---------- */
 
@@ -476,6 +526,7 @@ function conectar() {
   });
 
   $('#boton-importar').addEventListener('click', () => $('#campo-fichero').click());
+  $('#boton-compartida').addEventListener('click', recargarListaCompartida);
 
   $('#campo-fichero').addEventListener('change', async (ev) => {
     const fichero = ev.target.files?.[0];
@@ -509,6 +560,7 @@ pintarTablaImportes();
 pintarPedrea();
 pintarTodo();
 conectar();
+cargarListaCompartidaSiVacia();
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

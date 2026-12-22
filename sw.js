@@ -5,7 +5,7 @@
 // así cada arranque trae lo último si hay internet, y sigue funcionando si no.
 // Lo que no cambia —iconos y tipografías— va a copia primero, que es más rápido.
 
-const VERSION = 'gordo-v5';
+const VERSION = 'gordo-v6';
 const PROPIOS = `${VERSION}-propios`;
 const EXTERNOS = `${VERSION}-externos`;
 
@@ -22,6 +22,7 @@ const RECURSOS = [
   'js/modal.js',
   'js/almacen.js',
   'manifest.webmanifest',
+  'decimos-iniciales.json',
   'icons/icono-192.png',
   'icons/icono-512.png',
 ];
@@ -47,7 +48,7 @@ self.addEventListener('activate', (ev) => {
   );
 });
 
-const esCodigo = (url) => /\.(?:html|js|css|webmanifest)$/.test(url.pathname)
+const esCodigo = (url) => /\.(?:html|js|css|webmanifest|json)$/.test(url.pathname)
   || url.pathname.endsWith('/');
 
 /** Pide a la red con un plazo; si falla o tarda, devuelve lo guardado. */
