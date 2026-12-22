@@ -1,6 +1,6 @@
 {
-  "nota": "Lista compartida. La app la carga sola cuando alguien entra sin papeletas propias.",
-  "actualizado": "2026-12-22",
+  "nota": "Lista compartida: papeletas y resultados del sorteo. La app la carga sola al entrar.",
+  "actualizado": "2026-12-22T12:50",
   "decimos": [
     {
       "numero": "08434",
@@ -107,5 +107,25 @@
       "aportacion": 20,
       "nota": "EDU JR"
     }
-  ]
+  ],
+  "sorteo": {
+    "primero": "11076",
+    "segundo": "41078",
+    "tercero": "",
+    "cuartos": [
+      "83256",
+      "63042"
+    ],
+    "quintos": [
+      "46081",
+      "80438",
+      "94529",
+      "91256",
+      "09445",
+      "54028",
+      "68127",
+      "42599"
+    ],
+    "pedrea": []
+  }
 }

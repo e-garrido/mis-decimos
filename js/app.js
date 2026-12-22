@@ -7,7 +7,7 @@ import { confirmar } from './modal.js';
 const $ = (sel) => document.querySelector(sel);
 
 // Sube con cada despliegue: sirve para saber de un vistazo qué versión corre.
-const VERSION_APP = 6;
+const VERSION_APP = 7;
 
 // Lista compartida: quien entre sin papeletas propias se encuentra las de casa
 // ya cargadas, sin tener que importar nada.
@@ -60,44 +60,74 @@ async function traerListaCompartida() {
   const res = await fetch(`${LISTA_COMPARTIDA}?t=${Date.now()}`, { cache: 'no-store' });
   if (!res.ok) throw new Error('no disponible');
   const crudo = await res.json();
-  const lista = sanear({ decimos: Array.isArray(crudo) ? crudo : crudo.decimos }).decimos;
-  if (!lista.length) throw new Error('lista vacía');
-  return lista;
+  const limpio = sanear({
+    decimos: Array.isArray(crudo) ? crudo : crudo.decimos,
+    sorteo: crudo.sorteo,
+  });
+  return { decimos: limpio.decimos, sorteo: limpio.sorteo };
 }
 
-/** Al entrar sin nada, se cargan solas. No se pisa lo que alguien ya tenga. */
+/**
+ * Al entrar, se completa lo que falte sin pisar nada:
+ * las papeletas solo si no hay ninguna, y los números del sorteo solo si
+ * no se ha apuntado todavía ninguno. Así el 22 por la mañana los resultados
+ * aparecen solos en el móvil de cualquiera que abra el enlace.
+ */
 async function cargarListaCompartidaSiVacia() {
-  if (estado.decimos.length) return;
+  let compartida;
   try {
-    estado.decimos = await traerListaCompartida();
-    persistir();
-    pintarTodo();
-    mensaje('aviso-copia', `Cargadas ${estado.decimos.length} papeletas compartidas.`);
-  } catch { /* sin lista o sin conexión: se queda vacía y se apuntan a mano */ }
+    compartida = await traerListaCompartida();
+  } catch {
+    return; // sin lista o sin conexión: se apunta a mano
+  }
+
+  const avisos = [];
+  if (!estado.decimos.length && compartida.decimos.length) {
+    estado.decimos = compartida.decimos;
+    avisos.push(`${compartida.decimos.length} papeletas`);
+  }
+  if (!hayAlgunPremioCantado() && algunPremioEn(compartida.sorteo)) {
+    estado.sorteo = compartida.sorteo;
+    avisos.push('los números del sorteo');
+  }
+  if (!avisos.length) return;
+
+  persistir();
+  pintarSorteo();
+  pintarPedrea();
+  pintarTodo();
+  mensaje('aviso-copia', `Cargado de la lista compartida: ${avisos.join(' y ')}.`);
 }
 
 async function recargarListaCompartida() {
-  let lista;
+  let compartida;
   try {
-    lista = await traerListaCompartida();
+    compartida = await traerListaCompartida();
   } catch {
     mensaje('aviso-copia', 'No se ha podido traer la lista compartida.', true);
     return;
   }
-  if (estado.decimos.length) {
+  if (!compartida.decimos.length && !algunPremioEn(compartida.sorteo)) {
+    mensaje('aviso-copia', 'La lista compartida está vacía.', true);
+    return;
+  }
+  if (estado.decimos.length || hayAlgunPremioCantado()) {
     const vale = await confirmar({
       titulo: '¿Traer la lista compartida?',
-      texto: `Trae ${lista.length} papeletas y sustituirá las ${estado.decimos.length} que tienes ahora. `
-        + 'Los números del sorteo no se tocan.',
+      texto: `Trae ${compartida.decimos.length} papeletas y los números del sorteo, `
+        + 'y sustituirá lo que tengas ahora.',
       aceptar: 'Traerla',
       peligro: true,
     });
     if (!vale) return;
   }
-  estado.decimos = lista;
+  if (compartida.decimos.length) estado.decimos = compartida.decimos;
+  if (algunPremioEn(compartida.sorteo)) estado.sorteo = compartida.sorteo;
   persistir();
+  pintarSorteo();
+  pintarPedrea();
   pintarTodo();
-  mensaje('aviso-copia', `Cargadas ${lista.length} papeletas compartidas.`);
+  mensaje('aviso-copia', 'Lista compartida al día.');
 }
 
 /* ---------- Guardado ---------- */
@@ -301,13 +331,16 @@ function actualizarContadorPedrea() {
 
 /* ---------- Vista: resultado ---------- */
 
-function hayAlgunPremioCantado() {
-  const s = estado.sorteo;
+function algunPremioEn(s) {
+  if (!s) return false;
   return Boolean(
     s.primero || s.segundo || s.tercero
-    || s.cuartos.some(Boolean) || s.quintos.some(Boolean) || s.pedrea.length,
+    || (s.cuartos || []).some(Boolean) || (s.quintos || []).some(Boolean)
+    || (s.pedrea || []).length,
   );
 }
+
+const hayAlgunPremioCantado = () => algunPremioEn(estado.sorteo);
 
 function pintarResultado() {
   const { detalle, jugado, ganado, balance, premiados } = evaluarCartera(

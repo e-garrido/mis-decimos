@@ -5,7 +5,7 @@
 // así cada arranque trae lo último si hay internet, y sigue funcionando si no.
 // Lo que no cambia —iconos y tipografías— va a copia primero, que es más rápido.
 
-const VERSION = 'gordo-v6';
+const VERSION = 'gordo-v7';
 const PROPIOS = `${VERSION}-propios`;
 const EXTERNOS = `${VERSION}-externos`;
 
