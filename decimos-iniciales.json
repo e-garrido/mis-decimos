@@ -1,5 +1,111 @@
 {
   "nota": "Lista compartida. La app la carga sola cuando alguien entra sin papeletas propias.",
-  "actualizado": "",
-  "decimos": []
+  "actualizado": "2026-12-22",
+  "decimos": [
+    {
+      "numero": "08434",
+      "aportacion": 20,
+      "nota": ""
+    },
+    {
+      "numero": "09968",
+      "aportacion": 4,
+      "nota": "TIA ANA"
+    },
+    {
+      "numero": "12684",
+      "aportacion": 10,
+      "nota": "GASOLINERA"
+    },
+    {
+      "numero": "12803",
+      "aportacion": 20,
+      "nota": ""
+    },
+    {
+      "numero": "14602",
+      "aportacion": 20,
+      "nota": ""
+    },
+    {
+      "numero": "22953",
+      "aportacion": 10,
+      "nota": "GASOLINERA"
+    },
+    {
+      "numero": "27068",
+      "aportacion": 20,
+      "nota": ""
+    },
+    {
+      "numero": "27289",
+      "aportacion": 20,
+      "nota": ""
+    },
+    {
+      "numero": "27289",
+      "aportacion": 20,
+      "nota": "JULIA PERRITO"
+    },
+    {
+      "numero": "28199",
+      "aportacion": 20,
+      "nota": ""
+    },
+    {
+      "numero": "28199",
+      "aportacion": 20,
+      "nota": ""
+    },
+    {
+      "numero": "33246",
+      "aportacion": 10,
+      "nota": "GASOLINERA"
+    },
+    {
+      "numero": "34029",
+      "aportacion": 20,
+      "nota": ""
+    },
+    {
+      "numero": "36641",
+      "aportacion": 5,
+      "nota": "ABUELO"
+    },
+    {
+      "numero": "40990",
+      "aportacion": 2,
+      "nota": "HIT FM"
+    },
+    {
+      "numero": "77209",
+      "aportacion": 5,
+      "nota": "JOSEPI"
+    },
+    {
+      "numero": "78091",
+      "aportacion": 2,
+      "nota": "SUPER DIA"
+    },
+    {
+      "numero": "82569",
+      "aportacion": 15,
+      "nota": "5€ JOSEPI"
+    },
+    {
+      "numero": "94374",
+      "aportacion": 4,
+      "nota": "TIO CARLOS"
+    },
+    {
+      "numero": "96549",
+      "aportacion": 4,
+      "nota": "TIA EVA"
+    },
+    {
+      "numero": "96571",
+      "aportacion": 20,
+      "nota": "EDU JR"
+    }
+  ]
 }
